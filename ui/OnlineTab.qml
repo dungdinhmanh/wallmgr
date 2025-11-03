@@ -344,13 +344,13 @@ Item {
                             }
                         }
                         
-                        // Right-click menu
+                        // Right-click flyout
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
                             onClicked: {
-                                contextMenu.imageData = model
-                                contextMenu.popup()
+                                imageFlyout.imageData = model
+                                imageFlyout.open()
                             }
                         }
                         
@@ -374,42 +374,44 @@ Item {
         }
     }
     
-    Menu {
-        id: contextMenu
+    Flyout {
+        id: imageFlyout
         property var imageData: null
-        
-        MenuItem {
-            text: "Download"
-            onTriggered: {
-                if (contextMenu.imageData) {
-                    var filename = "booru_" + contextMenu.imageData.id + ".jpg"
-                    downloadMgr.download(contextMenu.imageData.file_url, filename)
+
+        position: Position.Bottom
+        image: imageData ? imageData.preview_url : ""
+        text: imageData ? imageData.tags : ""
+        maximumWidth: 300
+
+        buttonBox: [
+            Button {
+                text: "Open file link"
+                onClicked: {
+                    if (imageFlyout.imageData) {
+                        Qt.openUrlExternally(imageFlyout.imageData.file_url)
+                    }
+                    imageFlyout.close()
+                }
+            },
+            Button {
+                text: "Go to source"
+                onClicked: {
+                    if (imageFlyout.imageData && imageFlyout.imageData.source_url) {
+                        Qt.openUrlExternally(imageFlyout.imageData.source_url)
+                    }
+                    imageFlyout.close()
+                }
+            },
+            Button {
+                text: "Download"
+                onClicked: {
+                    if (imageFlyout.imageData) {
+                        var filename = "booru_" + imageFlyout.imageData.id + ".jpg"
+                        downloadMgr.download(imageFlyout.imageData.file_url, filename)
+                    }
+                    imageFlyout.close()
                 }
             }
-        }
-        MenuItem {
-            text: "Set as Wallpaper"
-            onTriggered: {
-                if (contextMenu.imageData) {
-                    downloadMgr.download(contextMenu.imageData.sample_url, "temp.jpg")
-                }
-            }
-        }
-        MenuItem {
-            text: "Open Link"
-            onTriggered: {
-                if (contextMenu.imageData) {
-                    Qt.openUrlExternally(contextMenu.imageData.file_url)
-                }
-            }
-        }
-        MenuItem {
-            text: "Go to Source"
-            onTriggered: {
-                if (contextMenu.imageData && contextMenu.imageData.source_url) {
-                    Qt.openUrlExternally(contextMenu.imageData.source_url)
-                }
-            }
-        }
+        ]
     }
 }
